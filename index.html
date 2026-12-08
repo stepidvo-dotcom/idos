@@ -40,7 +40,7 @@ main{padding:12px 12px calc(30px + env(safe-area-inset-bottom))}
 .card.open .legs{display:block}
 .lg{display:flex;gap:10px;padding:8px 0}
 .lg .tm{flex:none;width:46px;font-weight:800;font-size:16px;text-align:right}
-.lg .tm small{display:block;font-weight:600;color:#7a8394;font-size:15px;margin-top:22px}
+.lg .tm .lvb{display:block;margin:3px 0 0;font-size:10.5px;padding:0 3px;text-align:center}.lg .tm small{display:block;font-weight:600;color:#7a8394;font-size:15px;margin-top:22px}
 .lg .bx{flex:1;min-width:0;border-left:4px solid #1565c0;padding-left:10px}
 .lg .bx.T{border-color:#d2141e}
 .lg .st{font-weight:700;font-size:15px}
@@ -76,6 +76,11 @@ body.dep .onlyc{display:none!important}body:not(.dep) .onlyd{display:none!import
 .dx{display:none;background:#f6f8fb;padding:6px 12px 10px 70px;font-size:13px;color:#3c4556;border-bottom:1px solid #eef0f4}
 .dx div{padding:2px 0}
 .dr.open+.dx{display:block}
+.lvb{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.lvb.ok{background:#e3f5ea;color:#1d6b3a}.lvb.mid{background:#fff3cd;color:#8a5a00}.lvb.late{background:#fde2e2;color:#b3141c}.lvb.early{background:#e4ecfb;color:#1e4fa8}
+.lvb.big{font-size:13px;padding:2px 7px}
+.dr .t .lvb{display:block;margin:2px 0 0;text-align:center;font-size:11px;padding:0 3px}
+#lvinfo{font-size:12px;color:#5b6474;text-align:center;margin:0 0 8px}
 </style></head><body>
 <header><div class="wrap">
 <h1><span id="htit">Spojení</span> <i>MHD Pardubice</i></h1>
@@ -90,7 +95,7 @@ body.dep .onlyc{display:none!important}body:not(.dep) .onlyd{display:none!import
 <button id="go" class="onlyc">Vyhledat spojení</button><button id="god" class="onlyd" style="display:block;width:100%;margin-top:10px;height:52px;border:0;border-radius:14px;background:#ffd400;color:#1e2f5c;font-size:18px;font-weight:800">Zobrazit odjezdy</button>
 <div class="info" id="dinfo"></div>
 </div></header>
-<main><div class="wrap"><div class="fav onlyc" id="hist"></div><div id="res" class="onlyc"></div><div id="dres" class="onlyd"></div>
+<main><div class="wrap"><div id="lvinfo"></div><div class="fav onlyc" id="hist"></div><div id="res" class="onlyc"></div><div id="dres" class="onlyd"></div>
 <div class="hint">Spojení se počítají z jízdních řádů kurzů MHD Pardubice (pracovní den / víkend a svátek). Přestup se počítá aspoň 2 minuty, pokud vůz pokračuje jako jiná linka, zůstáváš sedět.</div></div></main>
 <script>
 (function(){
@@ -130,7 +135,7 @@ function sug(inp,box){var q=norm(inp.value.trim());if(!q){box.style.display='non
 [['fa','sa'],['fb','sb'],['fz','sz']].forEach(function(p){var i=$(p[0]),b=$(p[1]);i.oninput=function(){sug(i,b)};i.onfocus=function(){if(i.value)sug(i,b)};i.onblur=function(){setTimeout(function(){b.style.display='none'},150)}});
 [].forEach.call(document.querySelectorAll('.x'),function(b){b.onclick=function(){$(b.dataset.c).value='';$(b.dataset.c).focus()}});
 $('swap').onclick=function(){var a=$('fa').value;$('fa').value=$('fb').value;$('fb').value=a};
-$('now').onclick=function(){setNow();if($('fa').value&&$('fb').value)search()};
+$('now').onclick=function(){setNow();liveLoad();if($('fa').value&&$('fb').value)search()};
 $('fd').onchange=dinfo;$('ft').onchange=dinfo;
 function resolve(v){v=v.trim();if(v in BI)return BI[v];var q=norm(v);for(var i=0;i<BNs.length;i++)if(norm(BNs[i])===q)return BI[BNs[i]];var c=BNs.filter(function(n){return norm(n).indexOf(q)===0});return c.length===1?BI[c[0]]:-1}
 /* CSA */
@@ -148,15 +153,15 @@ function search(t0x){var a=resolve($('fa').value),b=resolve($('fb').value);if(a<
  /* odstranit dominovaná (pozdější odjezd, stejný/později příjezd) */
  out=out.filter(function(l,i){var T=D.d[dd];var ar=T[l[l.length-1].trip].tm[l[l.length-1].j-1];for(var k=i+1;k<out.length;k++){var m=out[k];var ar2=T[m[m.length-1].trip].tm[m[m.length-1].j-1];if(ar2<=ar)return false}return true});
  LAST={dd:dd,a:a,b:b,t:t,out:out};render();saveH(BN[a],BN[b])}
-function render(){var R=LAST,T=D.d[R.dd];if(!R.out.length){$('res').innerHTML='<div class="nav"><button id="ear">‹ Dříve</button><button id="lat">Později ›</button></div><div class="empty">V tuto dobu nejede žádné spojení (zkus jiný čas).</div>';bindNav();return}
+function render(){var R=LAST,T=D.d[R.dd];var OP={};[].forEach.call(document.querySelectorAll('#res .card.open'),function(c){OP[c.dataset.i]=1});var first=!document.querySelector('#res .card');if(!R.out.length){$('res').innerHTML='<div class="nav"><button id="ear">‹ Dříve</button><button id="lat">Později ›</button></div><div class="empty">V tuto dobu nejede žádné spojení (zkus jiný čas).</div>';bindNav();return}
  var h='<div class="nav"><button id="ear">‹ Dříve</button><button id="lat">Později ›</button></div>';
  R.out.forEach(function(l,ci){var f=l[0],z=l[l.length-1];var dep=T[f.trip].tm[f.i],arr=T[z.trip].tm[z.j-1];var nt=0;for(var k=1;k<l.length;k++)if(T[l[k].trip][1]!==T[l[k-1].trip][1])nt++;
-  h+='<div class="card" data-i="'+ci+'"><div class="ch"><span class="t">'+tt(dep)+' – '+tt(arr)+'</span><span class="d">'+Math.round(arr-dep)+' min<br>'+(nt?nt+(nt===1?' přestup':nt<5?' přestupy':' přestupů'):'přímé')+'</span></div><div class="lines">'+l.map(function(x){var t=T[x.trip];return '<span class="bd'+(t[2]?' T':'')+'">'+t[0]+'</span>'}).join(' → ')+(R.t>=0?'<span style="margin-left:auto">ťukni pro detail</span>':'')+'</div><div class="legs">';
-  l.forEach(function(x,k){var t=T[x.trip];if(k>0){var p=l[k-1],pt=T[p.trip];var same=pt[1]===t[1];var w=Math.round(t.tm[x.i]-pt.tm[p.j-1]);h+='<div class="tr'+(same?' same':'')+'">'+(same?'Zůstaň sedět – vůz pokračuje jako linka '+t[0]:'Přestup'+(base(D.n[pt[3][p.j-1]])!==base(D.n[t[3][x.i]])?'':'')+', čekání '+w+' min')+'</div>'}
+  h+='<div class="card" data-i="'+ci+'"><div class="ch"><span class="t">'+tt(dep)+' – '+tt(arr)+'</span>'+dlBadge(liveFor(R.dd,T[f.trip],dep),1)+'<span class="d">'+Math.round(arr-dep)+' min<br>'+(nt?nt+(nt===1?' přestup':nt<5?' přestupy':' přestupů'):'přímé')+'</span></div><div class="lines">'+l.map(function(x){var t=T[x.trip];return '<span class="bd'+(t[2]?' T':'')+'">'+t[0]+'</span>'}).join(' → ')+(R.t>=0?'<span style="margin-left:auto">ťukni pro detail</span>':'')+'</div><div class="legs">';
+  l.forEach(function(x,k){var t=T[x.trip];if(k>0){var p=l[k-1],pt=T[p.trip];var same=pt[1]===t[1];var w=Math.round(t.tm[x.i]-pt.tm[p.j-1]);var dA=liveFor(R.dd,pt,pt.tm[p.j-1]),dB=liveFor(R.dd,t,t.tm[x.i]);var risk=!same&&dA&&(dA.d-(dB?Math.max(0,dB.d):0))>w-1;h+='<div class="tr'+(same?' same':'')+'">'+(same?'Zůstaň sedět – vůz pokračuje jako linka '+t[0]:'Přestup'+(base(D.n[pt[3][p.j-1]])!==base(D.n[t[3][x.i]])?'':'')+', čekání '+w+' min')+(risk?' · <b style="color:#b3141c">kvůli zpoždění to nemusíš stihnout</b>':'')+'</div>'}
    var mids=[];for(var q=x.i+1;q<x.j-1;q++)mids.push('<div>'+tt(t.tm[q])+' '+D.n[t[3][q]]+'</div>');
-   h+='<div class="lg"><div class="tm">'+tt(t.tm[x.i])+'<small>'+tt(t.tm[x.j-1])+'</small></div><div class="bx'+(t[2]?' T':'')+'"><div class="st">'+base(D.n[t[3][x.i]])+(function(){var P=platT(t,x.i);return P.lab.indexOf('st.')===0?'<span class="pl">'+P.lab+'</span>':''})()+'</div><div class="mid"><span class="bd'+(t[2]?' T':'')+'">'+t[0]+'</span> směr '+D.n[t[3][t[3].length-1]]+' · kurz '+t[1]+(mids.length?'<details><summary>'+mids.length+(mids.length===1?' zastávka':mids.length<5?' zastávky':' zastávek')+' mezi</summary>'+mids.join('')+'</details>':'')+'</div><div class="st">'+base(D.n[t[3][x.j-1]])+(stLab(D.n[t[3][x.j-1]])?'<span class="pl">'+stLab(D.n[t[3][x.j-1]])+'</span>':'')+'</div></div></div>'});
+   var LD=liveFor(R.dd,t,t.tm[x.i]);h+='<div class="lg"><div class="tm">'+tt(t.tm[x.i])+(LD?dlBadge(LD):'')+'<small>'+tt(t.tm[x.j-1])+'</small></div><div class="bx'+(t[2]?' T':'')+'"><div class="st">'+base(D.n[t[3][x.i]])+(function(){var P=platT(t,x.i);return P.lab.indexOf('st.')===0?'<span class="pl">'+P.lab+'</span>':''})()+'</div><div class="mid"><span class="bd'+(t[2]?' T':'')+'">'+t[0]+'</span> směr '+D.n[t[3][t[3].length-1]]+' · kurz '+t[1]+(mids.length?'<details><summary>'+mids.length+(mids.length===1?' zastávka':mids.length<5?' zastávky':' zastávek')+' mezi</summary>'+mids.join('')+'</details>':'')+'</div><div class="st">'+base(D.n[t[3][x.j-1]])+(stLab(D.n[t[3][x.j-1]])?'<span class="pl">'+stLab(D.n[t[3][x.j-1]])+'</span>':'')+'</div></div></div>'});
   h+='</div></div>'});
- $('res').innerHTML=h;bindNav();[].forEach.call(document.querySelectorAll('.card .ch,.card .lines'),function(e){e.onclick=function(){e.parentNode.classList.toggle('open')}});var c1=document.querySelector('.card');if(c1)c1.classList.add('open')}
+ $('res').innerHTML=h;bindNav();[].forEach.call(document.querySelectorAll('.card .ch,.card .lines'),function(e){e.onclick=function(){e.parentNode.classList.toggle('open')}});if(first){var c1=document.querySelector('#res .card');if(c1)c1.classList.add('open')}else[].forEach.call(document.querySelectorAll('#res .card'),function(c){if(OP[c.dataset.i])c.classList.add('open')})}
 function bindNav(){var R=LAST,T=D.d[R.dd];$('ear').onclick=function(){var t=R.t-60;if(R.out.length){var f=R.out[0][0];t=T[f.trip].tm[f.i]-60}searchAt(t)};$('lat').onclick=function(){var t=R.t+60;if(R.out.length){var f=R.out[R.out.length-1][0];t=T[f.trip].tm[f.i]+1}searchAt(t)}}
 function searchAt(t){if(t<0)t=0;t=Math.round(t);var m=t%1440;$('ft').value=pad(Math.floor(m/60))+':'+pad(m%60);dinfo();search(t)}
 $('go').onclick=function(){search()};
@@ -172,20 +177,43 @@ var DI={};function depIdx(dd){if(DI[dd])return DI[dd];var I={},T=D.d[dd];conns(d
 var DF='',DLAST=null;
 function deps(){var b=resolve($('fz').value);if(b<0){$('dres').innerHTML='<div class="empty">Vyber zastávku ze seznamu.</div>';return}$('fz').value=BN[b];var d=parseD(),t=parseT(),dd;if(t<240){dd=dtype(new Date(d.getTime()-864e5));t+=1440}else dd=dtype(d);
  if(!DLAST||DLAST.b!==b)DF='';DLAST={b:b,dd:dd,t:t};try{localStorage.setItem('idos.z',BN[b])}catch(e){}drender()}
-function drender(){var R=DLAST,T=D.d[R.dd],L=(depIdx(R.dd)[R.b]||[]);var P={},po=[];L.forEach(function(x){var t=T[x[1]],p=platT(t,x[2]);var key=D.n[t[3][x[2]]]+'#'+(p.i||0);x.p=p;x.key=key;if(!P[key]){P[key]={lab:p.lab||'',c:0,nx:{},ln:{}};po.push(key)}P[key].c++;P[key].ln[t[0]]=1;var hb=BI['Hlavní nádraží'],hn=false;for(var q=x[2]+1;q<t[3].length;q++)if(SB[t[3][q]]===hb){hn=true;break}if(hn)P[key].h=(P[key].h||0)+1;var nn=base(D.n[t[3][x[2]+1]]);P[key].nx[nn]=(P[key].nx[nn]||0)+1});
+function drender(){var OPd={};[].forEach.call(document.querySelectorAll('#dres .dr.open'),function(e){OPd[e.dataset.i]=1});var R=DLAST,T=D.d[R.dd],L=(depIdx(R.dd)[R.b]||[]);var P={},po=[];L.forEach(function(x){var t=T[x[1]],p=platT(t,x[2]);var key=D.n[t[3][x[2]]]+'#'+(p.i||0);x.p=p;x.key=key;if(!P[key]){P[key]={lab:p.lab||'',c:0,nx:{},ln:{}};po.push(key)}P[key].c++;P[key].ln[t[0]]=1;var hb=BI['Hlavní nádraží'],hn=false;for(var q=x[2]+1;q<t[3].length;q++)if(SB[t[3][q]]===hb){hn=true;break}if(hn)P[key].h=(P[key].h||0)+1;var nn=base(D.n[t[3][x[2]+1]]);P[key].nx[nn]=(P[key].nx[nn]||0)+1});
  po.forEach(function(k){var X=P[k];X.full=Object.keys(X.nx).sort(function(a,b){return X.nx[b]-X.nx[a]||a.localeCompare(b,'cs')})[0]||'';X.rep=X.full.split(',')[0]});var DC={};po.forEach(function(k){DC[P[k].rep]=(DC[P[k].rep]||0)+1});po.forEach(function(k){if(DC[P[k].rep]>1)P[k].rep=P[k].full});
  po.sort(function(a,b){var A=P[a],B=P[b];var sa=A.lab.indexOf('st.')===0,sb=B.lab.indexOf('st.')===0;if(sa&&sb)return A.lab.localeCompare(B.lab,'cs',{numeric:true});return B.c-A.c});
  var F=L.filter(function(x){return x[0]>=R.t-0.5&&(!DF||x.key===DF)}).slice(0,60);
  var h='<div class="chips">'+(po.length>1?'<button data-k="" class="'+(DF?'':'on')+'"><b>Vše</b><span>všechny směry</span></button>':'')+po.map(function(k){var x=P[k];return '<button data-k="'+k.replace(/"/g,'&quot;')+'" class="'+(DF===k||po.length===1?'on':'')+'"><b>'+(x.lab.indexOf('st.')===0?x.lab+(BN[R.b]==='Hlavní nádraží'?'</b><span>'+({1:'Směr střed města',2:'Směr město a 17. listopadu',3:'Směr Dukla, Letiště a Svítkov',4:'Směr Polabiny'})[x.lab.replace('st. ','')]+'</span><b>':' · směr '+x.rep):'Směr '+x.rep)+'</b></button>'}).join('')+'</div>';
- h+='<div class="dl">'+(F.length?F.map(function(x,i){var t=T[x[1]];return '<div class="dr" data-i="'+i+'"><div class="t">'+tt(x[0])+'</div><span class="bd'+(t[2]?' T':'')+'">'+t[0]+'</span><div class="ds"><div>'+base(D.n[t[3][t[3].length-1]])+'</div><span class="pls">'+(x.p.lab.indexOf('st.')===0?'<span class="pl" style="margin:0 4px 0 0">'+x.p.lab+'</span>':'')+'</span></div><div class="k">kurz<br><b>'+t[1]+'</b></div></div><div class="dx">'+t[3].slice(x[2]+1).map(function(s,q){return '<div>'+tt(t.tm[x[2]+1+q])+' '+D.n[s]+'</div>'}).join('')+'</div>'}).join(''):'<div class="empty">Už nic nejede (zkus jiný čas nebo den).</div>')+'</div>';
+ h+='<div class="dl">'+(F.length?F.map(function(x,i){var t=T[x[1]];return '<div class="dr" data-i="'+i+'"><div class="t">'+tt(x[0])+dlBadge(liveFor(R.dd,t,x[0]))+'</div><span class="bd'+(t[2]?' T':'')+'">'+t[0]+'</span><div class="ds"><div>'+base(D.n[t[3][t[3].length-1]])+'</div><span class="pls">'+(x.p.lab.indexOf('st.')===0?'<span class="pl" style="margin:0 4px 0 0">'+x.p.lab+'</span>':'')+'</span></div><div class="k">kurz<br><b>'+t[1]+'</b></div></div><div class="dx">'+t[3].slice(x[2]+1).map(function(s,q){return '<div>'+tt(t.tm[x[2]+1+q])+' '+D.n[s]+'</div>'}).join('')+'</div>'}).join(''):'<div class="empty">Už nic nejede (zkus jiný čas nebo den).</div>')+'</div>';
  if(F.length===60)h+='<div class="nav" style="margin-top:10px"><button id="dmore">Další odjezdy ›</button></div>';
- $('dres').innerHTML=h;[].forEach.call($('dres').querySelectorAll('.chips button'),function(b){b.onclick=function(){DF=b.dataset.k;drender()}});[].forEach.call($('dres').querySelectorAll('.dr'),function(e){e.onclick=function(){e.classList.toggle('open')}});
+ $('dres').innerHTML=h;[].forEach.call($('dres').querySelectorAll('.chips button'),function(b){b.onclick=function(){DF=b.dataset.k;drender()}});[].forEach.call($('dres').querySelectorAll('.dr'),function(e){if(OPd[e.dataset.i])e.classList.add('open');e.onclick=function(){e.classList.toggle('open')}});
  var m=$('dmore');if(m)m.onclick=function(){R.t=F[F.length-1][0]+0.6;drender()}}
 $('god').onclick=deps;$('fz').onkeydown=function(e){if(e.key==='Enter'){$('fz').blur();deps()}};
-$('now').onclick=function(){setNow();if(document.body.classList.contains('dep')){if($('fz').value)deps()}else if($('fa').value&&$('fb').value)search()};
+$('now').onclick=function(){setNow();liveLoad();if(document.body.classList.contains('dep')){if($('fz').value)deps()}else if($('fa').value&&$('fb').value)search()};
 try{$('fz').value=localStorage.getItem('idos.z')||''}catch(e){}
 try{mode(localStorage.getItem('idos.m')||'c')}catch(e){mode('c')}
-setNow();showH();
+/* živá zpoždění */
+var LV={dd:null,day:'',K:{},at:0,ok:false,busy:false};var API='https://mhdpce.base44.app/api/apps/6a54ea8778c38e9f4c169314/entities/';
+function nowAbs(){var n=new Date(),m=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;return m<240?m+1440:m}
+function todayDD(){var n=new Date();if(n.getHours()<4)n=new Date(n.getTime()-864e5);return dtype(n)}
+function todayIso(){var n=new Date();if(n.getHours()<4)n=new Date(n.getTime()-864e5);return iso(n)}
+function liveLoad(force){if(LV.busy||(!force&&Date.now()-LV.at<50000))return;LV.busy=true;var day=iso(new Date()),since=new Date(Date.now()-15*60000).toISOString().slice(0,19);
+ var u1=API+'VehicleTrack?q='+encodeURIComponent(JSON.stringify({datum:day,updated_date:{$gte:since}}))+'&limit=300&fields=evidencni_cislo,points,updated_date';
+ var u2=API+'RideHistory?q='+encodeURIComponent(JSON.stringify({datum:day}))+'&limit=500';
+ Promise.all([fetch(u1).then(function(r){return r.json()}),fetch(u2).then(function(r){return r.json()}).catch(function(){return []})]).then(function(a){
+  var VT=a[0]||[],RH=a[1]||[],KV={};RH.forEach(function(x){if(x&&x.evidencni_cislo)KV[String(x.evidencni_cislo)]=(x.kurzy||[]).map(String)});
+  var dd=todayDD(),T=D.d[dd];conns(dd);var BK={};T.forEach(function(t){(BK[t[1]]=BK[t[1]]||[]).push(t)});
+  var nm=nowAbs(),K={};
+  VT.forEach(function(x){var ps=x.points||[],p=ps[ps.length-1];if(!p||p.zpozdeni==null||p.linka==null)return;var age=(Date.now()-new Date(p.t).getTime())/60000;if(!(age<=10))return;
+   var dz=+p.zpozdeni,ln=String(p.linka),pos=nm-dz-age,cand=KV[String(x.evidencni_cislo)];var all=!cand||!cand.length;if(all)cand=Object.keys(BK);
+   var hit=[];cand.forEach(function(k){(BK[k]||[]).forEach(function(t){if(t[0]===ln&&pos>=t.tm[0]-4&&pos<=t.tm[t.tm.length-1]+4)hit.push([k,t])})});
+   var ks={};hit.forEach(function(h){ks[h[0]]=1});if(Object.keys(ks).length!==1)return;var k=hit[0][0];
+   K[k]={d:dz,pos:pos,ev:String(x.evidencni_cislo),t:Date.now()-age*60000}});
+  LV.K=K;LV.dd=dd;LV.day=todayIso();LV.at=Date.now();LV.ok=true;LV.busy=false;liveRefresh()}).catch(function(){LV.busy=false;LV.ok=false;LV.at=Date.now();liveRefresh()})}
+/* zpoždění pro odjezd tripu ti v čase m (abs. minuty), jen dnes a do 2 h dopředu */
+function liveFor(dd,trip,m){if(!LV.ok||dd!==LV.dd)return null;var sel=parseD(),st=parseT();var day=iso(st<240?new Date(sel.getTime()-864e5):sel);if(day!==LV.day)return null;var x=LV.K[trip[1]];if(!x)return null;var nm=nowAbs();if(m<x.pos-3||m>nm+120)return null;return x}
+function dlBadge(x,big){if(!x)return '';var d=Math.round(x.d),c=d>=3?'late':d>0?'mid':d<0?'early':'ok';return '<span class="lvb '+c+(big?' big':'')+'" title="vůz #'+x.ev+', živá poloha">'+(d>0?'+'+d+' min':d<0?(d)+' min':'včas')+'</span>'}
+function liveRefresh(){if(LAST&&!document.body.classList.contains('dep'))render();if(DLAST&&document.body.classList.contains('dep'))drender();var n=Object.keys(LV.K).length;var e=$('lvinfo');if(e)e.textContent=LV.ok?('Živá zpoždění: '+n+' vozů · aktualizace '+new Date(LV.at).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})):(LV.at?'Živá zpoždění se nepodařilo načíst (internet?)':'')}
+setInterval(function(){if(!document.hidden)liveLoad()},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)liveLoad()});
+setNow();showH();liveLoad(true);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
 </script></body></html>
