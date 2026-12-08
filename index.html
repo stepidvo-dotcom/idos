@@ -15,7 +15,7 @@ h1 i{font-style:normal;background:#ffd400;color:#1e2f5c;border-radius:8px;paddin
 .wrap{max-width:640px;margin:0 auto}
 .ft{position:relative;display:flex;flex-direction:column;gap:8px}
 .fld{position:relative;display:flex;align-items:center;background:#fff;border-radius:12px;padding:0 12px;height:50px}
-.fld b{flex:none;width:46px;font-size:13px;color:#7a8394;font-weight:600}
+.fld b{flex:none;min-width:50px;margin-right:10px;font-size:13px;color:#7a8394;font-weight:600}
 .fld input{flex:1;min-width:0;border:0;outline:0;font-size:17px;background:none;color:#1c2333;height:48px}
 .fld .x{border:0;background:none;font-size:18px;color:#9aa3b2;padding:6px}
 #swap{position:absolute;right:52px;top:33px;z-index:3;width:38px;height:38px;border-radius:50%;border:2px solid #1e2f5c;background:#ffd400;font-size:18px;font-weight:800;color:#1e2f5c}
@@ -80,7 +80,7 @@ body.dep .onlyc{display:none!important}body:not(.dep) .onlyd{display:none!import
 <header><div class="wrap">
 <h1><span id="htit">Spojení</span> <i>MHD Pardubice</i></h1>
 <div class="tabs"><button data-m="c" class="on">Spojení</button><button data-m="d">Odjezdy</button></div>
-<div class="ft onlyd"><div class="fld"><b>Zastávka</b><input id="fz" autocomplete="off" placeholder="Zastávka"><button class="x" data-c="fz">✕</button><div class="sug" id="sz"></div></div></div>
+<div class="ft onlyd"><div class="fld"><b>Zastávka</b><input id="fz" autocomplete="off" placeholder="Název zastávky"><button class="x" data-c="fz">✕</button><div class="sug" id="sz"></div></div></div>
 <div class="ft onlyc">
  <div class="fld"><b>Odkud</b><input id="fa" autocomplete="off" placeholder="Zastávka"><button class="x" data-c="fa">✕</button><div class="sug" id="sa"></div></div>
  <button id="swap" aria-label="Prohodit">⇅</button>
