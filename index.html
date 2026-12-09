@@ -134,7 +134,7 @@ body.map .onlyc,body.map .onlyd,body.map .nom,body.map #lvinfo{display:none!impo
 .vmk{position:relative;transform:translate(-50%,-62%) scale(var(--vs));transform-origin:50% 62%;display:flex;flex-direction:column;align-items:center;cursor:pointer;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 .vmk img{width:88px;height:auto;display:block}
 .vmk .vno{width:70px;height:22px;border-radius:6px;background:#1560bd;border:2px solid #fff}.vmk .vno.T{background:#d3342c}
-.vmk .vb{display:flex;gap:4px;align-items:center;margin-bottom:2px;white-space:nowrap}
+.vmk .vb{display:flex;gap:4px;align-items:center;margin-bottom:2px;white-space:nowrap;transform:scale(1.5);transform-origin:50% 100%;margin-bottom:6px}
 .vmk .vl,.vmk .vn{font:800 12px/17px -apple-system,Roboto,Arial,sans-serif;color:#fff;border-radius:4px;padding:0 6px;height:17px}
 .vmk .vk{font:800 12px/17px -apple-system,Roboto,Arial,sans-serif;color:#8a5a00;background:#fdf1c8;border-radius:4px;padding:0 5px;height:17px}.vmk .vl{background:#1560bd}.vmk.T .vl{background:#d3342c}.vmk .vn{background:#16243a}
 .vmk .vd{font:800 10.5px/15px -apple-system,Roboto,Arial,sans-serif;color:#1b2329;background:#f7b81d;border:1px solid #fff;border-radius:8px;padding:0 5px;height:15px}.vmk .vd.e{background:#7fd18b}
@@ -299,16 +299,16 @@ function sprFor(x){var t=String(x.vid||''),n=x.vt||'';var k=SPV[t]?SPV[t]:['480'
 
 var BGL=null,FACE={};
 function setBg(k){var U={hot:'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',light:'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',dark:'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',osm:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'};if(!U[k])k='osm';if(BGL)MAP.removeLayer(BGL);BGL=L.tileLayer(U[k],{maxZoom:19,subdomains:'abc',maxNativeZoom:k==='light'||k==='dark'?16:19,attribution:'© OpenStreetMap'+(k==='light'||k==='dark'?' · © Esri':'')}).addTo(MAP);if(BGL.bringToBack)BGL.bringToBack();try{localStorage.setItem('idos.bg',k)}catch(e){}var sl=$('mbg');if(sl)sl.value=k;document.getElementById('map').classList.toggle('dk',k==='dark')}
-function vZoom(){if(!MAP)return;var z=MAP.getZoom?MAP.getZoom():13;var sc=z>=17?1:z>=16?.85:z>=15?.7:.58;var mp=document.getElementById('map');mp.style.setProperty('--vs',sc);mp.classList.toggle('vsm',z<14)}
+function vZoom(){if(!MAP)return;var z=MAP.getZoom?MAP.getZoom():13;var sc=z>=18?.75:z>=17?.62:z>=16?.52:z>=15?.44:.38;var mp=document.getElementById('map');mp.style.setProperty('--vs',sc);mp.classList.toggle('vsm',z<14)}
 function hh(m){m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)}
 var IKZ='<svg viewBox="0 0 24 24" width="15" height="15"><path d="M9 6V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm2 0h2V5h-2zM5 8v4h14V8zm0 6v4h14v-4z" fill="currentColor"/></svg>',ICL='<svg viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-function vozUrl(k){var w=dtype(new Date())==='1';var n=String(k);while(n.length<4)n='0'+n;return 'https://stepidvo-dotcom.github.io/vozacky/pdf/'+(w?'vikend':'pracovni')+'/'+n+'.pdf'}
-function vPop(v,t,d){var x=v.x,h='<div class="vp"><div class="vph"><span class="vpl'+(v.tr?' T':'')+'">Linka '+(v.ln||'?')+'</span><span class="vpr">'+(v.k?'<a class="vpk" href="'+vozUrl(v.k)+'" target="_blank" rel="noopener" title="Otevřít vozák">'+IKZ+v.k+'</a>':'')+'<span class="vpe">#'+v.ev+'</span></span></div>';
+function vozUrl(k){var w=dtype(new Date())==='1';var n=String(k);while(n.length<4)n='0'+n;return 'https://stepidvo-dotcom.github.io/vozacky/#k='+String(k)+'&d='+(w?'1':'0')}
+function vPop(v,t,d){var x=v.x,h='<div class="vp"><div class="vph"><span class="vpl'+(v.tr?' T':'')+'">Linka '+(v.ln||'?')+'</span><span class="vpr">'+(v.k?'<a class="vpk" href="'+vozUrl(v.k)+'" target="_blank" rel="noopener" title="Otevřít vozák">'+IKZ+v.k+' ›</a>':'')+'<span class="vpe">#'+v.ev+'</span></span></div>';
  h+='<div class="vpm">'+(v.tr?'Trolejbus':'Autobus')+(v.mo?' · '+v.mo:'')+'</div>';
  var dest=t?base(D.n[t[3][t[3].length-1]]):v.dest;if(dest)h+='<div class="vps">Směr: '+dest+'</div>';
  if(t&&x&&x.nq!=null){var q=x.nq,row=function(l,i,c){return i>=0&&i<t[3].length?'<div class="vpt'+(c==='a'?' a':'')+'"><span>'+l+': '+base(D.n[t[3][i]])+'</span><b class="'+c+'">'+ICL+hh(t.tm[i])+'</b></div>':''};
   if(v.onst)h+=row('Poslední',q-1,'g')+row('Aktuální',q,'a')+row('Příští',q+1,'');else h+=row('Poslední',q-1,'g')+row('Příští',q,'')}
- if(v.k)h+='<a class="vpb vpz" href="'+vozUrl(v.k)+'" target="_blank" rel="noopener">📄&nbsp; Vozák kurzu '+v.k+'</a>';if(t)h+='<button class="vpb" onclick="__msel(\''+v.ev+'\',1)">☰&nbsp; Celý spoj se zastávkami</button>';
+ if(t)h+='<button class="vpb" onclick="__msel(\''+v.ev+'\',1)">☰&nbsp; Celý spoj se zastávkami</button>';
  h+='<div class="vpd">Zpoždění: '+(d==null?'<span style="color:#7a8394">neznámé</span>':d>0?'<span style="color:#d0342c">+'+d+' min</span>':d<0?'<span style="color:#1e4fa8">−'+(-d)+' min</span>':'<span style="color:#1d8a4a">včas</span>')+'</div>';
  h+='<div class="vpa">'+agoTxt(v)+'</div></div>';return h}
 function vIcon(v,d){var f=FACE[v.ev],dir=f?f.d:1;if(f&&Math.abs(v.lng0-f.x)>0.00004)dir=v.lng0<f.x?-1:1;FACE[v.ev]={x:v.lng0,d:dir};
