@@ -274,6 +274,6 @@ function dlBadge(x,big){if(!x)return '';var d=Math.round(x.d),c=d>=3?'late':d>0?
 function liveRefresh(){if(document.body.classList.contains('map'))mapDraw();if(LAST&&!document.body.classList.contains('dep'))render();if(DLAST&&document.body.classList.contains('dep'))drender();var n=Object.keys(LV.K).length;var e=$('lvinfo');if(e)e.textContent=LV.ok?('Živá zpoždění: '+n+' vozů · aktualizace '+new Date(LV.at).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})):(LV.at?'Živá zpoždění se nepodařilo načíst (internet?)':'')}
 setInterval(function(){if(!document.hidden)liveLoad()},60000);setInterval(function(){if(!document.hidden&&document.body.classList.contains('map'))liveLoad(true)},20000);document.addEventListener('visibilitychange',function(){if(!document.hidden)liveLoad()});
 setNow();showH();liveLoad(true);
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update()}).catch(function(){});var _rl=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(_rl)return;_rl=true;location.reload()});
 })();
 </script></body></html>
