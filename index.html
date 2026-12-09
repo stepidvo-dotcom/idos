@@ -153,7 +153,7 @@ body.map .onlyc,body.map .onlyd,body.map .nom,body.map #lvinfo{display:none!impo
 .vps{font-size:15.5px;margin-bottom:10px}
 .vpt{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:#5b6474;margin:4px 0}
 .vpt b{display:inline-flex;align-items:center;gap:4px;font:800 14px/1 ui-monospace,Menlo,Consolas,monospace;background:#1e6fd0;color:#fff;border-radius:7px;padding:4px 7px}
-.vpt b.g{background:#e8ebf0;color:#3c4556}
+.vpt b.g{background:#e8ebf0;color:#3c4556}.vpt.a{color:#1c2333;font-weight:700;font-size:15px}.vpt b.a{background:#2e9a5e;box-shadow:0 0 0 2px #bfe8cf}
 .vpb{display:block;width:100%;margin:10px 0 4px;border:1px solid #d7dce4;background:#f4f6f9;border-radius:10px;padding:9px;font-weight:800;font-size:14px;color:#1c2333;cursor:pointer}
 .vpd{font-weight:800;font-size:16px;margin-top:10px}
 .vpa{font-size:11.5px;color:#9aa3b2;margin-top:4px}
@@ -305,7 +305,8 @@ var IKZ='<svg viewBox="0 0 24 24" width="15" height="15"><path d="M9 6V5a2 2 0 0
 function vPop(v,t,d){var x=v.x,h='<div class="vp"><div class="vph"><span class="vpl'+(v.tr?' T':'')+'">Linka '+(v.ln||'?')+'</span><span class="vpr">'+(v.k?'<span class="vpk">'+IKZ+v.k+'</span>':'')+'<span class="vpe">#'+v.ev+'</span></span></div>';
  h+='<div class="vpm">'+(v.tr?'Trolejbus':'Autobus')+(v.mo?' · '+v.mo:'')+'</div>';
  var dest=t?base(D.n[t[3][t[3].length-1]]):v.dest;if(dest)h+='<div class="vps">Směr: '+dest+'</div>';
- if(t&&x&&x.nq!=null){var q=x.nq;if(q>0)h+='<div class="vpt"><span>Poslední: '+base(D.n[t[3][q-1]])+'</span><b class="g">'+ICL+hh(t.tm[q-1])+'</b></div>';h+='<div class="vpt"><span>'+(v.onst?'Stojí: ':'Příští: ')+base(D.n[t[3][q]])+'</span><b>'+ICL+hh(t.tm[q])+'</b></div>'}
+ if(t&&x&&x.nq!=null){var q=x.nq,row=function(l,i,c){return i>=0&&i<t[3].length?'<div class="vpt'+(c==='a'?' a':'')+'"><span>'+l+': '+base(D.n[t[3][i]])+'</span><b class="'+c+'">'+ICL+hh(t.tm[i])+'</b></div>':''};
+  if(v.onst)h+=row('Poslední',q-1,'g')+row('Aktuální',q,'a')+row('Příští',q+1,'');else h+=row('Poslední',q-1,'g')+row('Příští',q,'')}
  if(t)h+='<button class="vpb" onclick="__msel(\''+v.ev+'\',1)">☰&nbsp; Celý spoj se zastávkami</button>';
  h+='<div class="vpd">Zpoždění: '+(d==null?'<span style="color:#7a8394">neznámé</span>':d>0?'<span style="color:#d0342c">+'+d+' min</span>':d<0?'<span style="color:#1e4fa8">−'+(-d)+' min</span>':'<span style="color:#1d8a4a">včas</span>')+'</div>';
  h+='<div class="vpa">'+agoTxt(v)+'</div></div>';return h}
