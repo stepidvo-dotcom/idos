@@ -266,9 +266,19 @@ function stcLoad(){if(STC)return;STC={"Nemošice, točna":[50.0087,15.80869],"Os
 var STN2={};function stcIdx(){STN={};STN2={};for(var n in STC){var k=nrm(n);STN[k]=STC[n];STN2[k.replace(/,/g,'')]=STC[n]}}
 function stopXY(name){if(!STC)return null;var b=nrm(base(name));if(b==='dukla,kd')b='dukla,kulturnidum';var r=STN[b]||STN2[b.replace(/,/g,'')];if(r)return r;if(b.indexOf('.')>=0){var re=new RegExp('^'+b.replace(/[-\/\\^$*+?()|[\]{}]/g,'\\$&').replace(/\./g,'[^,]*\\.?')+'$');for(var k in STN)if(re.test(k))return STN[k]}return null}
 function dm(a,b){var x=(a[0]-b[0])*111195,y=(a[1]-b[1])*111195*Math.cos(a[0]*Math.PI/180);return Math.sqrt(x*x+y*y)}
+function nextIdx(v){var x=v.x;if(!x||!x.kt)return -1;var t=x.kt,G=[v.lat0,v.lng0],pos=x.pos+((Date.now()-x.t)/60000),j=0;for(var q=0;q<t.tm.length;q++)if(t.tm[q]<=pos)j=q;
+ var lo=Math.max(1,j-4),hi=Math.min(t[3].length-1,j+6),best=-1,bd=1e9;for(var k=lo;k<=hi;k++){var a=stopXY(D.n[t[3][k-1]]),b=stopXY(D.n[t[3][k]]);if(!a||!b)continue;var det=dm(G,a)+dm(G,b)-dm(a,b);if(det<bd){bd=det;best=k}}
+ if(best<0)return j+1<t[3].length?j+1:-1;var b0=stopXY(D.n[t[3][best]]);if(dm(G,b0)<40&&best+1<t[3].length)best++;return best}
+var TRL=null,TRV='';
+function drawTrip(v){clearTrip();var x=v.x;if(!x||!x.kt||!MAP)return;var t=x.kt,k1=nextIdx(v);if(k1<0)return;TRV=v.ev;var st=[];for(var q=k1;q<t[3].length;q++){var c=stopXY(D.n[t[3][q]]);if(c)st.push([c,D.n[t[3][q]],t.tm[q]])}if(!st.length)return;
+ var col=v.tr?'#d2141e':'#1565c0';TRL=L.layerGroup().addTo(MAP);
+ var dl=Math.round(x.d||0);st.forEach(function(s,i){L.circleMarker(s[0],{radius:i===0?7:5,color:'#fff',weight:2,fillColor:col,fillOpacity:1}).addTo(TRL).bindTooltip(base(s[1])+' '+tt(s[2]+dl),{direction:'top',permanent:i===0||i===st.length-1})});
+ var wp=[[v.lat0,v.lng0]].concat(st.map(function(s){return s[0]}));if(wp.length>25){var step=(wp.length-1)/24,w2=[wp[0]];for(var i=1;i<=24;i++)w2.push(wp[Math.round(i*step)]);wp=w2}
+ var ev=v.ev;fetch('https://router.project-osrm.org/route/v1/driving/'+wp.map(function(p){return p[1].toFixed(6)+','+p[0].toFixed(6)}).join(';')+'?overview=full&geometries=geojson').then(function(r){return r.json()}).then(function(js){if(TRV!==ev||!TRL||js.code!=='Ok')return;var g=js.routes[0].geometry.coordinates.map(function(c){return [c[1],c[0]]});var pl=L.polyline(g,{color:col,weight:5,opacity:.75});pl.addTo(TRL);if(pl.bringToBack)pl.bringToBack()}).catch(function(){})}
+function clearTrip(){if(TRL&&MAP){MAP.removeLayer(TRL)}TRL=null;TRV=''}
 function planRoute(v){var x=v.x;if(!x||!x.kt||!STC)return;var r=RT[v.ev];if(r&&r.key===v.pt)return;if(r&&r.busy)return;
- var t=x.kt,pos=x.pos+((Date.now()-x.t)/60000),j=0;for(var q=0;q<t.tm.length;q++)if(t.tm[q]<=pos)j=q;
- var nxt=[];for(var q=j+1;q<t[3].length&&nxt.length<3;q++){var c=stopXY(D.n[t[3][q]]);if(c)nxt.push(c)}
+ var t=x.kt,k1=nextIdx(v);if(k1<0){RT[v.ev]={key:v.pt,path:null};return}
+ var nxt=[];for(var q=k1;q<t[3].length&&nxt.length<3;q++){var c=stopXY(D.n[t[3][q]]);if(c)nxt.push(c)}
  if(!nxt.length){RT[v.ev]={key:v.pt,path:null};return}
  var spd=v.spd||7;RT[v.ev]={key:v.pt,busy:1,path:null};
  var pts=[[v.lat0,v.lng0]].concat(nxt);var url='https://router.project-osrm.org/route/v1/driving/'+pts.map(function(p){return p[1].toFixed(6)+','+p[0].toFixed(6)}).join(';')+'?overview=full&geometries=geojson';
@@ -289,9 +299,9 @@ function mapDraw(){if(!MAP)return;var f=($('mf').value||'').split(/[ ,;]+/).filt
  V.forEach(function(v){if(f.length&&f.indexOf(v.ln)<0)return;n++;var d=v.d==null?null:Math.round(v.d);var x=v.x,t=x&&x.kt;
   var ic=L.divIcon({className:'',html:'<div class="mk '+(v.tr?'T':'A')+(v.age>6?' old':'')+(MFOC===v.ev?' hl':'')+'">'+(v.ln||'?')+(d?'<i>'+(d>0?'+':'')+d+'</i>':'')+'</div>',iconSize:null});
   var pos='';if(x)pos=x.nx?'mezi <b>'+base(x.st)+'</b> a <b>'+base(x.nx)+'</b>':'u zast. <b>'+base(x.st)+'</b>';
-  seen[v.ev]=1;var m=MK[v.ev];var pc=('<b>Linka '+(v.ln||'?')+'</b>'+(t?' → '+base(D.n[t[3][t[3].length-1]]):'')+'<br>vůz #'+v.ev+(v.mo?' · '+v.mo:'')+(v.k?'<br>kurz '+v.k:'')+(pos?'<br>'+pos:'')+'<br>'+(d==null?'zpoždění neznámé':d>0?'<b style="color:#b3141c">zpoždění +'+d+' min</b>':d<0?'<b style="color:#1e4fa8">napřed '+(-d)+' min</b>':'<b style="color:#1d6b3a">včas</b>')+'<br><small>'+agoTxt(v)+(RT[v.ev]&&RT[v.ev].path&&v.spd>0.8?' · mezi tím dopočítáno po trase':'')+'</small>'+(t?'<br><button class="mjr" onclick="__msel(\''+v.ev+'\',1)">Jízdní řád vozu ›</button>':''));var EP=estPos(v);if(m){glide(m,EP);m.setIcon(ic);m.setPopupContent(pc)}else{m=L.marker(EP,{icon:ic}).addTo(MLY).bindPopup(pc);(function(ev){m.on('click',function(){if(MSEL&&MSEL!==ev&&wide()){MSEL=ev;mpanel()}})})(v.ev);MK[v.ev]=m}});Object.keys(MK).forEach(function(e){if(!seen[e]){MLY.removeLayer(MK[e]);delete MK[e]}});if(MSEL)mpanel();
+  seen[v.ev]=1;var m=MK[v.ev];var pc=('<b>Linka '+(v.ln||'?')+'</b>'+(t?' → '+base(D.n[t[3][t[3].length-1]]):'')+'<br>vůz #'+v.ev+(v.mo?' · '+v.mo:'')+(v.k?'<br>kurz '+v.k:'')+(pos?'<br>'+pos:'')+'<br>'+(d==null?'zpoždění neznámé':d>0?'<b style="color:#b3141c">zpoždění +'+d+' min</b>':d<0?'<b style="color:#1e4fa8">napřed '+(-d)+' min</b>':'<b style="color:#1d6b3a">včas</b>')+'<br><small>'+agoTxt(v)+(RT[v.ev]&&RT[v.ev].path&&v.spd>0.8?' · mezi tím dopočítáno po trase':'')+'</small>'+(t?'<br><button class="mjr" onclick="__msel(\''+v.ev+'\',1)">Jízdní řád vozu ›</button>':''));var EP=estPos(v);if(m){glide(m,EP);m.setIcon(ic);m.setPopupContent(pc)}else{m=L.marker(EP,{icon:ic}).addTo(MLY).bindPopup(pc);(function(ev){m.on('click',function(){var vv=null;(LV.V||[]).forEach(function(z){if(z.ev===ev)vv=z});if(vv)drawTrip(vv);if(MSEL&&MSEL!==ev&&wide()){MSEL=ev;mpanel()}});m.on('popupclose',function(){if(TRV===ev&&MSEL!==ev)clearTrip()})})(v.ev);MK[v.ev]=m}});Object.keys(MK).forEach(function(e){if(!seen[e]){MLY.removeLayer(MK[e]);delete MK[e]}});if(MSEL)mpanel();
  $('minfo').textContent=LV.ok?(n+' vozů na mapě · aktualizace '+new Date(LV.at).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})+' · obnovuje se každých 10 s'):(LV.at?'Polohy se nepodařilo načíst (internet?)':'Načítám polohy vozů…');
- if(MFOC&&MK[MFOC]){var mm=MK[MFOC];MAP.setView(mm.getLatLng(),16);mm.openPopup();MFOC=''}}
+ if(MFOC&&MK[MFOC]){var mm=MK[MFOC];MAP.setView(mm.getLatLng(),16);mm.openPopup();(LV.V||[]).forEach(function(z){if(z.ev===MFOC)drawTrip(z)});MFOC=''}}
 function mpanel(user){var P=$('mpan'),v=null;(LV.V||[]).forEach(function(x){if(x.ev===MSEL)v=x});if(!MSEL||!v){P.classList.remove('on');$('mwrap').classList.remove('hasp');return}
  var x=v.x,t=x&&x.kt,d=v.d==null?null:Math.round(v.d),dd=LV.dd,nm=nowAbs();
  var h='<div class="ph"><span class="ln '+(v.tr?'T':'')+'">'+(v.ln||'?')+'</span><div class="to">'+(t?base(D.n[t[3][t[3].length-1]]):'Linka '+(v.ln||'?'))+'<small>vůz #'+v.ev+(v.mo?' · '+v.mo:'')+'</small></div><button id="mpx">✕</button></div>';
@@ -303,7 +313,7 @@ function mpanel(user){var P=$('mpan'),v=null;(LV.V||[]).forEach(function(x){if(x
   h+='<div class="pf">'+(ks?'Pak pokračuje linkou <b>'+ks[0]+'</b> v '+tt(ks.tm[0])+' ze zast. '+base(D.n[ks[3][0]])+' → '+base(D.n[ks[3][ks[3].length-1]]):'Dál podle kurzu nic nenavazuje.')+'</div>'}
  else h+='<div class="pf">Jízdní řád pro tento vůz nejde určit (není přiřazený ke kurzu).</div>';
  var keep=P.classList.contains('on')&&P.dataset.ev===MSEL;var st=keep&&$('mps')?$('mps').scrollTop:null;
- P.innerHTML=h;P.dataset.ev=MSEL;P.classList.add('on');$('mpx').onclick=function(){MSEL='';P.classList.remove('on');$('mwrap').classList.remove('hasp');if(MAP)setTimeout(function(){MAP.invalidateSize()},60);if(!wide())$('map').scrollIntoView({behavior:'smooth',block:'center'})};
+ P.innerHTML=h;P.dataset.ev=MSEL;P.classList.add('on');$('mpx').onclick=function(){MSEL='';clearTrip();P.classList.remove('on');$('mwrap').classList.remove('hasp');if(MAP)setTimeout(function(){MAP.invalidateSize()},60);if(!wide())$('map').scrollIntoView({behavior:'smooth',block:'center'})};
  var ps=$('mps');if(ps){if(st!=null)ps.scrollTop=st;else{var c=ps.querySelector('[data-c]');if(c)ps.scrollTop=Math.max(0,c.offsetTop-ps.offsetTop-60)}}
  if(user&&!wide())setTimeout(function(){P.scrollIntoView({behavior:'smooth',block:'start'})},50);$('mwrap').classList.add('hasp');if(MAP)setTimeout(function(){MAP.invalidateSize()},60)}
 window.__msel=function(e,u){MSEL=e;mpanel(u)};function wide(){return window.innerWidth>=900}window.__mapGo=function(ev){MFOC=ev;mode('m');scrollTo(0,0)};
