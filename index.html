@@ -226,8 +226,8 @@ function nowAbs(){var n=new Date();return n.getHours()*60+n.getMinutes()+n.getSe
 function todayDD(){return vkey(new Date())}
 function todayIso(){return iso(new Date())}
 function liveLoad(force){if(LV.busy||(!force&&Date.now()-LV.at<50000))return;LV.busy=true;var day=iso(new Date()),day2=new Date().getHours()<5?iso(new Date(Date.now()-864e5)):day,since=new Date(Date.now()-15*60000).toISOString().slice(0,19);
- var u1=API+'VehicleTrack?q='+encodeURIComponent(JSON.stringify({datum:{$in:day===day2?[day]:[day,day2]},updated_date:{$gte:since}}))+'&limit=300&fields=evidencni_cislo,typ,model,points,updated_date&_='+Date.now();
- var u2=API+'RideHistory?q='+encodeURIComponent(JSON.stringify({datum:{$in:day===day2?[day]:[day,day2]}}))+'&limit=500&_='+Date.now();
+ var u1=API+'VehicleTrack?q='+encodeURIComponent(JSON.stringify({datum:{$in:day===day2?[day]:[day,day2]},updated_date:{$gte:since}}))+'&limit=300&fields=evidencni_cislo,typ,model,points,updated_date';
+ var u2=API+'RideHistory?q='+encodeURIComponent(JSON.stringify({datum:{$in:day===day2?[day]:[day,day2]}}))+'&limit=500';
  Promise.all([fetch(u1,{cache:'no-store'}).then(function(r){return r.json()}),fetch(u2,{cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return []})]).then(function(a){
   var VT=a[0]||[],RH=a[1]||[],KV={};RH.forEach(function(x){if(x&&x.evidencni_cislo)KV[String(x.evidencni_cislo)]=(x.kurzy||[]).map(String)});
   var dd=todayDD(),T=D.d[dd];conns(dd);var BK={};T.forEach(function(t){(BK[t[1]]=BK[t[1]]||[]).push(t)});
