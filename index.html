@@ -130,13 +130,13 @@ body.map .onlyc,body.map .onlyd,body.map .nom,body.map #lvinfo{display:none!impo
 .mhd2 select{height:38px;border:0;border-radius:10px;padding:0 8px;font-size:14px;background:#fff;color:#1e2f5c}
 .mhd2 button{height:38px;border:0;border-radius:10px;padding:0 12px;font-size:14px;font-weight:700;background:#ffd400;color:#1e2f5c}
 #map{--vs:.72}
-#map.vsm .vmk img,#map.vsm .vmk .vno,#map.vsm .vmk .vn{display:none}#map.vsm .vmk{transform:translate(-50%,-50%) scale(1)}#map.vsm .vmk .vb{margin:0}#map.vsm .vmk .vl{border:1.5px solid #fff;height:19px;line-height:16px}
+#map.vsm .vmk img,#map.vsm .vmk .vno,#map.vsm .vmk .vn,#map.vsm .vmk .vk{display:none}#map.vsm .vmk{transform:translate(-50%,-50%) scale(1)}#map.vsm .vmk .vb{margin:0}#map.vsm .vmk .vl{border:1.5px solid #fff;height:19px;line-height:16px}
 .vmk{position:relative;transform:translate(-50%,-62%) scale(var(--vs));transform-origin:50% 62%;display:flex;flex-direction:column;align-items:center;cursor:pointer;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 .vmk img{width:88px;height:auto;display:block}
 .vmk .vno{width:70px;height:22px;border-radius:6px;background:#1560bd;border:2px solid #fff}.vmk .vno.T{background:#d3342c}
 .vmk .vb{display:flex;gap:4px;align-items:center;margin-bottom:2px;white-space:nowrap}
 .vmk .vl,.vmk .vn{font:800 12px/17px -apple-system,Roboto,Arial,sans-serif;color:#fff;border-radius:4px;padding:0 6px;height:17px}
-.vmk .vl{background:#1560bd}.vmk.T .vl{background:#d3342c}.vmk .vn{background:#16243a}
+.vmk .vk{font:800 12px/17px -apple-system,Roboto,Arial,sans-serif;color:#8a5a00;background:#fdf1c8;border-radius:4px;padding:0 5px;height:17px}.vmk .vl{background:#1560bd}.vmk.T .vl{background:#d3342c}.vmk .vn{background:#16243a}
 .vmk .vd{font:800 10.5px/15px -apple-system,Roboto,Arial,sans-serif;color:#1b2329;background:#f7b81d;border:1px solid #fff;border-radius:8px;padding:0 5px;height:15px}.vmk .vd.e{background:#7fd18b}
 .vmk.old{opacity:.6}.vmk.hl{filter:drop-shadow(0 0 3px #f0b429) drop-shadow(0 0 3px #f0b429)}
 #map.dk .leaflet-tile-pane{filter:none}
@@ -313,7 +313,7 @@ function vPop(v,t,d){var x=v.x,h='<div class="vp"><div class="vph"><span class="
 function vIcon(v,d){var f=FACE[v.ev],dir=f?f.d:1;if(f&&Math.abs(v.lng0-f.x)>0.00004)dir=v.lng0<f.x?-1:1;FACE[v.ev]={x:v.lng0,d:dir};
  var k=sprFor({vid:v.ev,vt:v.mo||'',t:v.tr});var img=k?'<img src="'+SPR[k]+'" style="transform:scaleX('+dir+')">':'<div class="vno '+(v.tr?'T':'')+'"></div>';
  var dd=d?'<span class="vd'+(d<0?' e':'')+'">'+(d>0?'+':'−')+Math.abs(d)+'</span>':'';
- return L.divIcon({className:'',iconSize:null,html:'<div class="vmk'+(v.tr?' T':'')+(v.age>6?' old':'')+(MFOC===v.ev?' hl':'')+'"><div class="vb"><span class="vl">'+(v.ln||'?')+'</span><span class="vn">'+v.ev+'</span>'+dd+'</div>'+img+'</div>'})}
+ return L.divIcon({className:'',iconSize:null,html:'<div class="vmk'+(v.tr?' T':'')+(v.age>6?' old':'')+(MFOC===v.ev?' hl':'')+'"><div class="vb"><span class="vl">'+(v.ln||'?')+'</span>'+(v.k?'<span class="vk">'+v.k+'</span>':'')+'<span class="vn">'+v.ev+'</span>'+dd+'</div>'+img+'</div>'})}
 
 /* poloha dopočítaná po silnici (OSRM) */
 var STC=null,STN={},RT={};
