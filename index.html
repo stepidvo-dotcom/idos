@@ -260,7 +260,7 @@ function mapDraw(){if(!MAP)return;var f=($('mf').value||'').split(/[ ,;]+/).filt
 function mpanel(){var P=$('mpan'),v=null;(LV.V||[]).forEach(function(x){if(x.ev===MSEL)v=x});if(!MSEL||!v){P.classList.remove('on');return}
  var x=v.x,t=x&&x.kt,d=v.d==null?null:Math.round(v.d),dd=LV.dd,nm=nowAbs();
  var h='<div class="ph"><span class="ln '+(v.tr?'T':'')+'">'+(v.ln||'?')+'</span><div class="to">'+(t?base(D.n[t[3][t[3].length-1]]):'Linka '+(v.ln||'?'))+'<small>vůz #'+v.ev+(v.mo?' · '+v.mo:'')+'</small></div><button id="mpx">✕</button></div>';
- h+='<div class="pi"><span>'+(d==null?'zpoždění neznámé':d>0?'zpoždění <b style="color:#ff8a80">+'+d+' min</b>':d<0?'napřed <b>'+(-d)+' min</b>':'<b style="color:#7ee2a0">včas</b>')+'</span>'+(v.k?'<span>kurz <b>'+v.k+'</b></span>':'')+'<span>poloha <b>'+agoTxt(v)+'</b></span></div>';
+ h+='<div class="pi"><span>'+(d==null?'zpoždění neznámé':d>0?'zpoždění <b style="color:#ff8a80">+'+d+' min</b>':d<0?'napřed <b>'+(-d)+' min</b>':'<b style="color:#7ee2a0">včas</b>')+'</span>'+(v.k?'<span>kurz <b>'+v.k+'</b></span>':'')+'<span><b>'+agoTxt(v)+'</b></span></div>';
  if(t){var pos=x.pos,cur=0;for(var q=0;q<t.tm.length;q++)if(t.tm[q]<=pos+0.01)cur=q;var atStop=!x.nx;
   h+='<div class="ps" id="mps">'+t[3].map(function(s,q){var cls=q<cur||(q===cur&&!atStop)?'past':q===cur?'now':q===cur+1?'nx':'';var dl=Math.round(x.d||0);var tm=tt(t.tm[q]);var tx=q>=cur&&dl?'<span class="'+(dl>0?'lt':'')+'">'+tt(t.tm[q]+dl)+'</span><s>'+tm+'</s>':tm;
    return '<div class="pr '+cls+'" '+(cls==='now'||(cls==='nx'&&!atStop)?'data-c="1"':'')+'><span class="d"></span><span class="n">'+D.n[s]+(cls==='nx'&&!atStop?' · <small>příští</small>':'')+'</span><span class="tt">'+tx+'</span></div>'}).join('')+'</div>';
