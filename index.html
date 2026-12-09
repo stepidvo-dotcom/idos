@@ -142,6 +142,21 @@ body.map .onlyc,body.map .onlyd,body.map .nom,body.map #lvinfo{display:none!impo
 #map.dk .leaflet-tile-pane{filter:none}
 .fld .gps{flex:none;border:0;background:none;font-size:20px;padding:4px 6px;cursor:pointer}
 .medot{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px #1a73e855,0 1px 4px #0006;transform:translate(-50%,-50%)}
+.leaflet-popup-content{margin:14px 16px!important}.leaflet-popup-content-wrapper{border-radius:18px!important}
+.vp{min-width:230px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1c2333}
+.vph{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-right:14px}
+.vpl{background:#1560bd;color:#fff;font-weight:800;font-size:17px;border-radius:8px;padding:3px 10px;white-space:nowrap}.vpl.T{background:#d3342c}
+.vpr{margin-left:auto;display:flex;gap:6px}
+.vpk{display:inline-flex;align-items:center;gap:4px;background:#fdf1c8;color:#8a5a00;font-weight:800;font-size:15px;border-radius:8px;padding:3px 8px}
+.vpe{background:#f1f3f6;border:1px solid #dde1e7;color:#1c2333;font-weight:800;font-size:15px;border-radius:8px;padding:2px 8px}
+.vpm{color:#7a8394;font-size:14px;margin-bottom:10px}
+.vps{font-size:15.5px;margin-bottom:10px}
+.vpt{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:#5b6474;margin:4px 0}
+.vpt b{display:inline-flex;align-items:center;gap:4px;font:800 14px/1 ui-monospace,Menlo,Consolas,monospace;background:#1e6fd0;color:#fff;border-radius:7px;padding:4px 7px}
+.vpt b.g{background:#e8ebf0;color:#3c4556}
+.vpb{display:block;width:100%;margin:10px 0 4px;border:1px solid #d7dce4;background:#f4f6f9;border-radius:10px;padding:9px;font-weight:800;font-size:14px;color:#1c2333;cursor:pointer}
+.vpd{font-weight:800;font-size:16px;margin-top:10px}
+.vpa{font-size:11.5px;color:#9aa3b2;margin-top:4px}
 </style></head><body>
 <header><div class="wrap">
 <h1><span id="htit">Spojení</span> <i>MHD Pardubice</i></h1>
@@ -271,7 +286,7 @@ function liveLoad(force){if(LV.busy||(!force&&Date.now()-LV.at<25000))return;LV.
    if(!ln||!x.nextStopName||!x.nextStopScheduledDepartureTime)return;var hp=x.nextStopScheduledDepartureTime.split(':'),sm=(+hp[0])*60+(+hp[1]),nn=nrm(base(x.nextStopName)),best=null;
    (BL[ln]||[]).forEach(function(t){for(var q=0;q<t[3].length;q++){if(nrm(base(D.n[t[3][q]]))!==nn)continue;var df=Math.abs(((t.tm[q]-sm)%1440+1440+720)%1440-720);if(df<1.5&&(!best||df<best.df))best={t:t,q:q,df:df}}});
    if(!best)return;var t=best.t,q=best.q,k=t[1],dz=d||0;var pos=x.onStation?t.tm[q]:t.tm[q]-0.5;
-   vv.k=k;K[k]={d:dz,pos:pos,ev:ev,t:pt,lat:x.gpsLat,lng:x.gpsLon,ln:ln,st:x.onStation?x.nextStopName:(x.lastStopName||(q>0?D.n[t[3][q-1]]:x.nextStopName)),nx:x.onStation?'':x.nextStopName,kt:t}});
+   vv.k=k;K[k]={nq:q,d:dz,pos:pos,ev:ev,t:pt,lat:x.gpsLat,lng:x.gpsLon,ln:ln,st:x.onStation?x.nextStopName:(x.lastStopName||(q>0?D.n[t[3][q-1]]:x.nextStopName)),nx:x.onStation?'':x.nextStopName,kt:t}});
   LV.K=K;LV.V=VV;VV.forEach(function(v){if(v.k)v.x=K[v.k]});LV.dd=dd;LV.day=todayIso();LV.at=Date.now();LV.ok=true;LV.busy=false;liveRefresh()}).catch(function(){LV.busy=false;LV.ok=false;LV.at=Date.now();liveRefresh()})}
 /* zpoždění pro odjezd tripu ti v čase m (abs. minuty), jen dnes a do 2 h dopředu */
 function liveFor(dd,trip,m){if(!LV.ok||dd!==LV.dd)return null;var day=iso(parseD());if(day!==LV.day)return null;var x=LV.K[trip[1]];if(!x)return null;var nm=nowAbs();if(m<x.pos-3||m>nm+120)return null;return x}
@@ -285,6 +300,15 @@ function sprFor(x){var t=String(x.vid||''),n=x.vt||'';var k=SPV[t]?SPV[t]:['480'
 var BGL=null,FACE={};
 function setBg(k){var U={hot:'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',light:'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',dark:'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',osm:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'};if(!U[k])k='osm';if(BGL)MAP.removeLayer(BGL);BGL=L.tileLayer(U[k],{maxZoom:19,subdomains:'abc',maxNativeZoom:k==='light'||k==='dark'?16:19,attribution:'© OpenStreetMap'+(k==='light'||k==='dark'?' · © Esri':'')}).addTo(MAP);if(BGL.bringToBack)BGL.bringToBack();try{localStorage.setItem('idos.bg',k)}catch(e){}var sl=$('mbg');if(sl)sl.value=k;document.getElementById('map').classList.toggle('dk',k==='dark')}
 function vZoom(){if(!MAP)return;var z=MAP.getZoom?MAP.getZoom():13;var sc=z>=17?1:z>=16?.85:z>=15?.7:.58;var mp=document.getElementById('map');mp.style.setProperty('--vs',sc);mp.classList.toggle('vsm',z<14)}
+function hh(m){m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)}
+var IKZ='<svg viewBox="0 0 24 24" width="15" height="15"><path d="M9 6V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm2 0h2V5h-2zM5 8v4h14V8zm0 6v4h14v-4z" fill="currentColor"/></svg>',ICL='<svg viewBox="0 0 24 24" width="14" height="14"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function vPop(v,t,d){var x=v.x,h='<div class="vp"><div class="vph"><span class="vpl'+(v.tr?' T':'')+'">Linka '+(v.ln||'?')+'</span><span class="vpr">'+(v.k?'<span class="vpk">'+IKZ+v.k+'</span>':'')+'<span class="vpe">#'+v.ev+'</span></span></div>';
+ h+='<div class="vpm">'+(v.tr?'Trolejbus':'Autobus')+(v.mo?' · '+v.mo:'')+'</div>';
+ var dest=t?base(D.n[t[3][t[3].length-1]]):v.dest;if(dest)h+='<div class="vps">Směr: '+dest+'</div>';
+ if(t&&x&&x.nq!=null){var q=x.nq;if(q>0)h+='<div class="vpt"><span>Poslední: '+base(D.n[t[3][q-1]])+'</span><b class="g">'+ICL+hh(t.tm[q-1])+'</b></div>';h+='<div class="vpt"><span>'+(v.onst?'Stojí: ':'Příští: ')+base(D.n[t[3][q]])+'</span><b>'+ICL+hh(t.tm[q])+'</b></div>'}
+ if(t)h+='<button class="vpb" onclick="__msel(\''+v.ev+'\',1)">☰&nbsp; Celý spoj se zastávkami</button>';
+ h+='<div class="vpd">Zpoždění: '+(d==null?'<span style="color:#7a8394">neznámé</span>':d>0?'<span style="color:#d0342c">+'+d+' min</span>':d<0?'<span style="color:#1e4fa8">−'+(-d)+' min</span>':'<span style="color:#1d8a4a">včas</span>')+'</div>';
+ h+='<div class="vpa">'+agoTxt(v)+'</div></div>';return h}
 function vIcon(v,d){var f=FACE[v.ev],dir=f?f.d:1;if(f&&Math.abs(v.lng0-f.x)>0.00004)dir=v.lng0<f.x?-1:1;FACE[v.ev]={x:v.lng0,d:dir};
  var k=sprFor({vid:v.ev,vt:v.mo||'',t:v.tr});var img=k?'<img src="'+SPR[k]+'" style="transform:scaleX('+dir+')">':'<div class="vno '+(v.tr?'T':'')+'"></div>';
  var dd=d?'<span class="vd'+(d<0?' e':'')+'">'+(d>0?'+':'−')+Math.abs(d)+'</span>':'';
@@ -330,7 +354,7 @@ function mapDraw(){if(!MAP)return;var f=($('mf').value||'').split(/[ ,;]+/).filt
  V.forEach(function(v){if(f.length&&f.indexOf(v.ln)<0)return;if(v.tr&&!$('mft').checked||!v.tr&&!$('mfb').checked)return;n++;var d=v.d==null?null:Math.round(v.d);var x=v.x,t=x&&x.kt;
   var ic=vIcon(v,d);
   var pos='';if(x)pos=x.nx?'mezi <b>'+base(x.st)+'</b> a <b>'+base(x.nx)+'</b>':'u zast. <b>'+base(x.st)+'</b>';
-  seen[v.ev]=1;var m=MK[v.ev];var pc=('<b>Linka '+(v.ln||'?')+'</b>'+(t?' → '+base(D.n[t[3][t[3].length-1]]):v.dest?' → '+v.dest:'')+'<br>vůz #'+v.ev+(v.mo?' · '+v.mo:'')+(v.k?'<br>kurz '+v.k:'')+(pos?'<br>'+pos:'')+'<br>'+(d==null?'zpoždění neznámé':d>0?'<b style="color:#b3141c">zpoždění +'+d+' min</b>':d<0?'<b style="color:#1e4fa8">napřed '+(-d)+' min</b>':'<b style="color:#1d6b3a">včas</b>')+'<br><small>'+agoTxt(v)+'</small>'+(t?'<br><button class="mjr" onclick="__msel(\''+v.ev+'\',1)">Jízdní řád vozu ›</button>':''));var EP=estPos(v);if(m){glide(m,EP);m.setIcon(ic);m.setPopupContent(pc)}else{m=L.marker(EP,{icon:ic}).addTo(MLY).bindPopup(pc);(function(ev){m.on('click',function(){var vv=null;(LV.V||[]).forEach(function(z){if(z.ev===ev)vv=z});if(vv)drawTrip(vv);if(MSEL&&MSEL!==ev&&wide()){MSEL=ev;mpanel()}});m.on('popupclose',function(){if(TRV===ev&&MSEL!==ev)clearTrip()})})(v.ev);MK[v.ev]=m}});Object.keys(MK).forEach(function(e){if(!seen[e]){MLY.removeLayer(MK[e]);delete MK[e]}});if(MSEL)mpanel();
+  seen[v.ev]=1;var m=MK[v.ev];var pc=vPop(v,t,d);var EP=estPos(v);if(m){glide(m,EP);m.setIcon(ic);m.setPopupContent(pc)}else{m=L.marker(EP,{icon:ic}).addTo(MLY).bindPopup(pc);(function(ev){m.on('click',function(){var vv=null;(LV.V||[]).forEach(function(z){if(z.ev===ev)vv=z});if(vv)drawTrip(vv);if(MSEL&&MSEL!==ev&&wide()){MSEL=ev;mpanel()}});m.on('popupclose',function(){if(TRV===ev&&MSEL!==ev)clearTrip()})})(v.ev);MK[v.ev]=m}});Object.keys(MK).forEach(function(e){if(!seen[e]){MLY.removeLayer(MK[e]);delete MK[e]}});if(MSEL)mpanel();
  $('minfo').textContent=LV.ok?(n+' vozů na mapě · aktualizace '+new Date(LV.at).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})+' · obnovuje se každých 10 s'):(LV.at?'Polohy se nepodařilo načíst (internet?)':'Načítám polohy vozů…');
  if(MFOC&&MK[MFOC]){var mm=MK[MFOC];MAP.setView(mm.getLatLng(),16);mm.openPopup();(LV.V||[]).forEach(function(z){if(z.ev===MFOC)drawTrip(z)});MFOC=''}}
 function mpanel(user){var P=$('mpan'),v=null;(LV.V||[]).forEach(function(x){if(x.ev===MSEL)v=x});if(!MSEL||!v){P.classList.remove('on');$('mwrap').classList.remove('hasp');return}
